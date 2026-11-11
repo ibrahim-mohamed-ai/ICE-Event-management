@@ -44,7 +44,7 @@ The event-domain code was adapted from the private ICPC OUST Community repositor
 
 ## Local development
 
-Requirements: Node.js, MySQL, and Redis.
+Requirements: **Node.js 22.12.0 or newer**, MySQL, and Redis. The required Node version is pinned in `.nvmrc`.
 
 ### 1. Backend
 
