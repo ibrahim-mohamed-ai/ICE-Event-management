@@ -2,6 +2,10 @@
 
 Next.js 15 + React frontend for the ICE / OUST event-management platform.
 
+## Requirements
+
+Node.js 22.12.0 or newer. Use the repository root `.nvmrc` to select the supported runtime.
+
 ## Local setup
 
 ```bash
