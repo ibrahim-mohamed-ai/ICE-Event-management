@@ -51,7 +51,7 @@ export const DEFAULT_EVENT_THEME_CONFIG: EventThemeConfig = {
   submitButtonText: "Submit Registration",
   successTitle: "Registration Confirmed!",
   successMessage: "Your registration has been processed. Please check your email for updates.",
-  footerText: "Powered by ICPC OUST Community",
+  footerText: "ICE — Innovation, Creativity & Entrepreneurship Center · OUST",
   emailFooterText: "We look forward to seeing you at the event.",
 };
 
