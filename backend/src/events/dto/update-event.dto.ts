@@ -1,10 +1,15 @@
-import { IsString, IsOptional, IsDateString, IsInt, Min, IsEnum, IsBoolean, ValidateIf, IsObject } from "class-validator";
+import { IsString, IsOptional, IsDateString, IsInt, Min, IsEnum, IsBoolean, ValidateIf, IsObject, MaxLength } from "class-validator";
 import { EventStatus, EventAudienceMode, EventSeatingMode, EventSeatOrderingMode, EventSeatAssignmentTiming } from "@prisma/client";
 
 export class UpdateEventDto {
   @IsOptional()
   @IsString()
   title?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  category?: string;
 
   @IsOptional()
   @ValidateIf((_, v) => v !== null && v !== undefined)
