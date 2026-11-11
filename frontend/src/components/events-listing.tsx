@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import {Search,CalendarDays} from "lucide-react";
-import {EventCard, type EventCardData} from "@/components/event-card";
+import {EventCard} from "@/components/event-card";
 import {apiUrl} from "@/lib/api-url";
 import {categoryColor} from "@/lib/event-categories";
 
