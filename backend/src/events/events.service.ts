@@ -464,6 +464,7 @@ export class EventsService implements OnModuleInit {
       const created = await tx.event.create({
         data: {
           title: dto.title.trim(),
+          category: dto.category?.trim() || null,
           description: dto.description?.trim() || null,
           location: selectedVenue?.name || dto.location.trim(),
           startDate,
@@ -600,6 +601,62 @@ export class EventsService implements OnModuleInit {
     });
 
     return this.getEventById(event.id);
+  }
+
+  async getPublicEvents(query: { search?: string; page?: number; limit?: number } = {}) {
+    const page = Math.max(1, Number(query.page) || 1);
+    const limit = Math.min(48, Math.max(1, Number(query.limit) || 24));
+    const skip = (page - 1) * limit;
+    const where: Prisma.EventWhereInput = { status: EventStatus.Published };
+    if (query.search?.trim()) {
+      const search = query.search.trim();
+      where.OR = [
+        { title: { contains: search } },
+        { category: { contains: search } },
+        { location: { contains: search } },
+        { description: { contains: search } },
+      ];
+    }
+    const [total, events] = await Promise.all([
+      this.prisma.event.count({ where }),
+      this.prisma.event.findMany({
+        where, skip, take: limit, orderBy: { startDate: "asc" },
+        select: {
+          id: true, title: true, category: true, description: true, location: true,
+          startDate: true, endDate: true, registrationOpenAt: true, registrationCloseAt: true,
+          registrationFormEnabled: true, capacity: true, coverImage: true, themeConfig: true,
+        },
+      }),
+    ]);
+    return {
+      data: events.map((event) => ({
+        ...event,
+        startDate: event.startDate.toISOString(),
+        endDate: event.endDate?.toISOString() || null,
+        registrationOpenAt: event.registrationOpenAt?.toISOString() || null,
+        registrationCloseAt: event.registrationCloseAt?.toISOString() || null,
+      })),
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  async getPublicEventOverview(id: string) {
+    const event = await this.prisma.event.findFirst({
+      where: { id, status: EventStatus.Published },
+      select: {
+        id: true, title: true, category: true, description: true, location: true,
+        startDate: true, endDate: true, registrationOpenAt: true, registrationCloseAt: true,
+        registrationFormEnabled: true, capacity: true, coverImage: true, themeConfig: true,
+      },
+    });
+    if (!event) throw new NotFoundException("Published event not found.");
+    return {
+      ...event,
+      startDate: event.startDate.toISOString(),
+      endDate: event.endDate?.toISOString() || null,
+      registrationOpenAt: event.registrationOpenAt?.toISOString() || null,
+      registrationCloseAt: event.registrationCloseAt?.toISOString() || null,
+    };
   }
 
   async getEvents(query: { search?: string; status?: EventStatus; page?: number; limit?: number }) {
@@ -792,6 +849,7 @@ export class EventsService implements OnModuleInit {
     if (dto.description !== undefined) {
       data.description = dto.description && typeof dto.description === "string" ? dto.description.trim() || null : null;
     }
+    if (dto.category !== undefined) data.category = dto.category.trim() || null;
     if (dto.location !== undefined) {
       data.location = dto.location ? dto.location.trim() : existing.location;
     }
