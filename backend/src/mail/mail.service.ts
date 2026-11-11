@@ -88,7 +88,7 @@ export class MailService {
   }): Promise<MailDeliveryResult> {
     const mail = this.getMailConfig();
     const transporter = this.getTransporter();
-    const from = mail?.from || "ICPC OUST Community <no-reply@oust.edu.eg>";
+    const from = mail?.from || "ICE OUST <no-reply@oust.edu.eg>";
     const info = await transporter.sendMail({
       from,
       to: input.to,
@@ -149,15 +149,15 @@ export class MailService {
     const escapedName = escapeHtml(input.name);
     const escapedUrl = escapeHtml(input.verificationUrl);
     const text = [
-      "ICPC OUST Community", "", `Hello ${input.name},`, "",
+      "ICE / OUST — Innovation, Creativity & Entrepreneurship Center", "", `Hello ${input.name},`, "",
       "Your account has been created and your email address needs to be verified.",
       `This verification link expires in ${input.expiresInHours} hours.`, "",
       `Verify your email: ${input.verificationUrl}`, "",
       "If the button does not work, copy and paste the verification link into your browser.", "",
-      "If you did not create this account, you can ignore this email.", "", "ICPC OUST Community",
+      "If you did not create this account, you can ignore this email.", "", "ICE / OUST — Innovation, Creativity & Entrepreneurship Center",
     ].join("\n");
-    const html = `<!doctype html><html lang="en"><body style="margin:0;background:#0b1220;color:#e5e7eb;font-family:Arial,sans-serif;"><div style="max-width:620px;margin:0 auto;padding:40px 20px;"><div style="border:1px solid #24324a;border-radius:16px;background:#111827;padding:32px;"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#60a5fa;">ICPC OUST Community</div><h1 style="margin:12px 0 16px;font-size:28px;color:#f8fafc;">Verify your email</h1><p style="font-size:15px;line-height:1.7;color:#cbd5e1;">Hello ${escapedName},</p><p style="font-size:15px;line-height:1.7;color:#cbd5e1;">Your account has been created. Please verify your email address to confirm ownership of the mailbox.</p><p style="font-size:14px;color:#94a3b8;">This link expires in ${input.expiresInHours} hours.</p><p style="margin:28px 0;"><a href="${escapedUrl}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;">Verify Email</a></p><p style="font-size:13px;line-height:1.6;color:#94a3b8;">If you cannot click the button, copy and paste this link into your browser:</p><p style="word-break:break-all;font-size:12px;line-height:1.6;color:#93c5fd;">${escapedUrl}</p><p style="margin-top:28px;font-size:12px;color:#64748b;">If you did not create this account, you can safely ignore this email.</p></div></div></body></html>`;
-    return this.sendOutboundEmail({ to: input.to, subject: "Verify your ICPC OUST Community email", html, text, attachments: [] });
+    const html = `<!doctype html><html lang="en"><body style="margin:0;background:#F7F5EE;color:#193B3C;font-family:Arial,sans-serif;"><div style="max-width:620px;margin:0 auto;padding:40px 20px;"><div style="border:1px solid #DDE5E1;border-radius:16px;background:#FFFFFF;padding:32px;"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#D6A943;">ICE / OUST — Innovation, Creativity & Entrepreneurship Center</div><h1 style="margin:12px 0 16px;font-size:28px;color:#193B3C;">Verify your email</h1><p style="font-size:15px;line-height:1.7;color:#526B6B;">Hello ${escapedName},</p><p style="font-size:15px;line-height:1.7;color:#526B6B;">Your account has been created. Please verify your email address to confirm ownership of the mailbox.</p><p style="font-size:14px;color:#718788;">This link expires in ${input.expiresInHours} hours.</p><p style="margin:28px 0;"><a href="${escapedUrl}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#073F40;color:#fff;text-decoration:none;font-weight:700;">Verify Email</a></p><p style="font-size:13px;line-height:1.6;color:#718788;">If you cannot click the button, copy and paste this link into your browser:</p><p style="word-break:break-all;font-size:12px;line-height:1.6;color:#08777B;">${escapedUrl}</p><p style="margin-top:28px;font-size:12px;color:#64748b;">If you did not create this account, you can safely ignore this email.</p></div></div></body></html>`;
+    return this.sendOutboundEmail({ to: input.to, subject: "Verify your ICE / OUST email", html, text, attachments: [] });
   }
 
   async sendPasswordResetEmail(input: {
@@ -169,48 +169,15 @@ export class MailService {
     const escapedName = escapeHtml(input.name);
     const escapedUrl = escapeHtml(input.resetUrl);
     const text = [
-      "ICPC OUST Community", "", `Hello ${input.name},`, "",
+      "ICE / OUST — Innovation, Creativity & Entrepreneurship Center", "", `Hello ${input.name},`, "",
       "We received a request to reset the password for your account.",
       `This password reset link expires in ${input.expiresInMinutes} minutes.`, "",
       `Reset your password: ${input.resetUrl}`, "",
-      "If you did not request a password reset, you can safely ignore this email.", "", "ICPC OUST Community",
+      "If you did not request a password reset, you can safely ignore this email.", "", "ICE / OUST — Innovation, Creativity & Entrepreneurship Center",
     ].join("\n");
-    const html = `<!doctype html><html lang="en"><body style="margin:0;background:#0b1220;color:#e5e7eb;font-family:Arial,sans-serif;"><div style="max-width:620px;margin:0 auto;padding:40px 20px;"><div style="border:1px solid #24324a;border-radius:16px;background:#111827;padding:32px;"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#60a5fa;">ICPC OUST Community</div><h1 style="margin:12px 0 16px;font-size:28px;color:#f8fafc;">Reset your password</h1><p style="font-size:15px;line-height:1.7;color:#cbd5e1;">Hello ${escapedName},</p><p style="font-size:15px;line-height:1.7;color:#cbd5e1;">We received a request to reset your account password. Use the button below to choose a new password.</p><p style="font-size:14px;color:#94a3b8;">This link expires in ${input.expiresInMinutes} minutes.</p><p style="margin:28px 0;"><a href="${escapedUrl}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;">Reset Password</a></p><p style="font-size:13px;line-height:1.6;color:#94a3b8;">If you cannot click the button, copy and paste this link into your browser:</p><p style="word-break:break-all;font-size:12px;line-height:1.6;color:#93c5fd;">${escapedUrl}</p><p style="margin-top:28px;font-size:12px;color:#64748b;">If you did not request this reset, you can safely ignore this email.</p></div></div></body></html>`;
-    return this.sendOutboundEmail({ to: input.to, subject: "Reset your ICPC OUST Community password", html, text, attachments: [] });
+    const html = `<!doctype html><html lang="en"><body style="margin:0;background:#F7F5EE;color:#193B3C;font-family:Arial,sans-serif;"><div style="max-width:620px;margin:0 auto;padding:40px 20px;"><div style="border:1px solid #DDE5E1;border-radius:16px;background:#FFFFFF;padding:32px;"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#D6A943;">ICE / OUST — Innovation, Creativity & Entrepreneurship Center</div><h1 style="margin:12px 0 16px;font-size:28px;color:#193B3C;">Reset your password</h1><p style="font-size:15px;line-height:1.7;color:#526B6B;">Hello ${escapedName},</p><p style="font-size:15px;line-height:1.7;color:#526B6B;">We received a request to reset your account password. Use the button below to choose a new password.</p><p style="font-size:14px;color:#718788;">This link expires in ${input.expiresInMinutes} minutes.</p><p style="margin:28px 0;"><a href="${escapedUrl}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#073F40;color:#fff;text-decoration:none;font-weight:700;">Reset Password</a></p><p style="font-size:13px;line-height:1.6;color:#718788;">If you cannot click the button, copy and paste this link into your browser:</p><p style="word-break:break-all;font-size:12px;line-height:1.6;color:#08777B;">${escapedUrl}</p><p style="margin-top:28px;font-size:12px;color:#64748b;">If you did not request this reset, you can safely ignore this email.</p></div></div></body></html>`;
+    return this.sendOutboundEmail({ to: input.to, subject: "Reset your ICE / OUST password", html, text, attachments: [] });
   }
 
-  async sendApplicationAcceptanceEmail(input: {
-    to: string;
-    applicantName: string;
-    levelName: string;
-    subgroupName?: string | null;
-    messageId?: string;
-  }): Promise<MailDeliveryResult> {
-    const escapedName = escapeHtml(input.applicantName);
-    const escapedLevel = escapeHtml(input.levelName);
-    const subgroupText = input.subgroupName ? `\nAssigned Group: ${input.subgroupName}` : "";
-    const subgroupHtml = input.subgroupName
-      ? `<p style="font-size:15px;line-height:1.7;color:#cbd5e1;"><strong>Assigned Group:</strong> ${escapeHtml(input.subgroupName)}</p>`
-      : "";
-    const text = [
-      "ICPC OUST Community", "", `Hello ${input.applicantName},`, "",
-      "Congratulations! Your application to the ICPC OUST Community has been accepted.",
-      `Assigned Level: ${input.levelName}${subgroupText}`, "",
-      "Welcome to the community! Please log in to your account to view your dashboard and upcoming sessions.", "",
-      "ICPC OUST Community",
-    ].join("\n");
-    const html = `<!doctype html><html lang="en"><body style="margin:0;background:#0b1220;color:#e5e7eb;font-family:Arial,sans-serif;"><div style="max-width:620px;margin:0 auto;padding:40px 20px;"><div style="border:1px solid #24324a;border-radius:16px;background:#111827;padding:32px;"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#60a5fa;">ICPC OUST Community</div><h1 style="margin:12px 0 16px;font-size:28px;color:#f8fafc;">Application Accepted</h1><p style="font-size:15px;line-height:1.7;color:#cbd5e1;">Hello ${escapedName},</p><p style="font-size:15px;line-height:1.7;color:#cbd5e1;">Congratulations! Your application to the ICPC OUST Community has been accepted.</p><p style="font-size:15px;line-height:1.7;color:#cbd5e1;"><strong>Assigned Level:</strong> ${escapedLevel}</p>${subgroupHtml}<p style="margin-top:28px;font-size:12px;color:#64748b;">Welcome to the community! We look forward to seeing you excel.</p></div></div></body></html>`;
-    return this.sendOutboundEmail({
-      to: input.to,
-      subject: "Welcome to ICPC OUST Community - Application Accepted",
-      html,
-      text,
-      attachments: [],
-      messageId: input.messageId,
-    });
-  }
-}
 
-function escapeHtml(value: string): string {
-  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
