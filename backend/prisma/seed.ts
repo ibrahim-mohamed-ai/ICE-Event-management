@@ -5,7 +5,7 @@ const prisma = new PrismaClient();
 const EVENT_PERMISSIONS = [
   "events.view", "events.manage", "events.forms.manage", "events.submissions.review",
   "events.invitations.manage", "events.invitations.send", "events.checkin", "events.end",
-  "events.reports.view", "events.emails.manage", "events.venues.view", "events.venues.manage",
+  "events.reports.view", "events.emails.manage", "events.venues.view", "events.venues.manage", "settings.manage",
   "events.seating.manage", "events.identity.review", "data.export",
 ];
 
