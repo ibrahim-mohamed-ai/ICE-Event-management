@@ -2,7 +2,7 @@
   "name": "ice-event-management-backend",
   "version": "1.0.0",
   "description": "Standalone NestJS backend for ICE OUST Event Management",
-  "author": "ICPC OUST Community",
+  "author": "ICE OUST",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
