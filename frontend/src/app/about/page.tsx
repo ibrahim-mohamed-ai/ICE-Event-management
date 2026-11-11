@@ -1,8 +1,5 @@
-import {SiteHeader} from "@/components/site-header";
-import {SiteFooter} from "@/components/site-footer";
-import {Lightbulb,Compass,Users,Target} from "lucide-react";
-export default function AboutPage(){return <><SiteHeader/><main>
- <section className="bg-[#073F40] px-5 py-20 text-white lg:px-8"><div className="mx-auto max-w-6xl"><div className="eyebrow">ICE / ABOUT THE CENTER</div><h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight sm:text-6xl">ليس مجرد مكان.<br/><span className="text-[#E6C87D]">إنه نقطة الانطلاق.</span></h1><p className="mt-7 max-w-2xl text-sm leading-9 text-white/70">بيئة جامعية تفتح المجال أمام الأفكار لتتحول إلى تجارب ومشروعات ذات أثر.</p></div></section>
- <section className="mx-auto max-w-6xl px-5 py-20 lg:px-8"><div className="grid gap-14 md:grid-cols-[.8fr_1.2fr]"><div><div className="eyebrow">OUR PURPOSE</div><h2 className="mt-4 text-3xl font-black leading-tight text-[#193B3C]">نكتشف المواهب،<br/>ونصنع فرصًا جديدة.</h2></div><p className="text-sm leading-9 text-[#718788]">مركز الابتكار والإبداع وريادة الأعمال بجامعة العبور للعلوم والتكنولوجيا يعمل على بناء بيئة تساعد الطلاب وأعضاء المجتمع الجامعي على الابتكار والتجربة والتعاون. هذه المنصة هي المساحة الرقمية التي تربط الفعاليات بالمهتمين بها، وتدعم الفرق المنظمة في تقديم تجارب جامعية أفضل.</p></div>
- <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[{icon:Lightbulb,title:"الابتكار"},{icon:Compass,title:"التجربة"},{icon:Users,title:"التعاون"},{icon:Target,title:"التأثير"}].map(x=><div key={x.title} className="border border-[#DDE5E1] bg-white p-6"><x.icon className="text-[#C39A3B]" size={25}/><h3 className="mt-5 font-extrabold text-[#193B3C]">{x.title}</h3></div>)}</div></section>
- </main><SiteFooter/></>;}
+import { redirect } from "next/navigation";
+
+export default function AboutPage() {
+  redirect("/events");
+}

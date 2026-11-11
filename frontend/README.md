@@ -1,6 +1,6 @@
-# ICE Frontend
+# Events Portal Frontend
 
-Next.js 15 + React frontend for the ICE / OUST event-management platform.
+Next.js 15 + React frontend for the dedicated events portal. This is an event-focused destination linked from the main ICE website, not a copy of the institutional website.
 
 ## Requirements
 
@@ -21,9 +21,9 @@ The frontend calls the API at `NEXT_PUBLIC_API_URL`, defaulting to `http://local
 
 ## Connected areas
 
-- Public homepage and live event listing
+- Public event portal and searchable live event listing
 - Public event details and registration forms
-- Live university calendar with category filters
+- Event calendar with category filters
 - Admin dashboard with live event and venue metrics
 - Event creation and lifecycle management
 - Venue template library, visual seat-layout editor and template editing

@@ -51,7 +51,7 @@ const DEFAULT_THEME: EventTheme = {
   borderRadius: "rounded",
   heroImageUrl: null,
   backgroundImageUrl: null,
-  footerText: "ICE — Innovation, Creativity & Entrepreneurship Center · OUST",
+  footerText: "منصة الفعاليات",
 };
 
 export default function PublicEventPage() {
@@ -93,7 +93,7 @@ export default function PublicEventPage() {
           <section className="px-5 py-16 text-white lg:px-8" style={{ backgroundColor: theme.primaryColor }}>
             <div className="mx-auto max-w-5xl">
               <Link href="/events" className="inline-flex items-center gap-2 text-xs font-bold" style={{ color: theme.accentColor }}><ArrowRight size={15}/> العودة للفعاليات</Link>
-              <div className="eyebrow mt-10" style={{ color: theme.accentColor }}>{event.category || "ICE / OUST EVENT"}</div>
+              <div className="eyebrow mt-10" style={{ color: theme.accentColor }}>{event.category || "EVENT"}</div>
               <h1 className="mt-4 max-w-4xl text-4xl font-black leading-tight sm:text-5xl">{event.title}</h1>
               <p className="mt-5 max-w-2xl text-sm leading-8 text-white/75">{event.description || "تفاصيل الفعالية ستتوفر قريبًا."}</p>
               {coverImage ? <img src={coverImage} alt={event.title} className="mt-8 max-h-[430px] w-full object-cover" style={{ borderRadius: radius }} /> : null}

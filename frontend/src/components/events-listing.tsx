@@ -58,10 +58,10 @@ export function EventsListing(){
    <label className="flex min-h-12 flex-1 items-center gap-3 border border-[#DDE5E1] bg-white px-4 text-[#718788]"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث باسم الفعالية أو المكان..." className="w-full bg-transparent text-sm text-[#193B3C] outline-none placeholder:text-[#9AA7A4]"/></label>
    <button type="submit" className="bg-[#073F40] px-7 py-3 text-sm font-bold text-white hover:bg-[#08777B]">بحث</button>
   </form>
-  <div className="mb-6 flex items-center justify-between text-sm text-[#718788]"><span>{loading?"جاري تحميل الفعاليات...":String(total)+" فعالية منشورة"}</span><span className="text-xs">المصدر: قاعدة بيانات ICE</span></div>
+  <div className="mb-6 flex items-center justify-between text-sm text-[#718788]"><span>{loading?"جاري تحميل الفعاليات...":String(total)+" فعالية منشورة"}</span><span className="text-xs">الفعاليات المنشورة</span></div>
   {loading?<div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{[0,1,2].map(i=><div key={i} className="ice-card h-72 animate-pulse bg-white"><div className="h-1.5 bg-[#EAF2EF]"/><div className="p-6"><div className="h-3 w-24 bg-[#EAF2EF]"/><div className="mt-7 h-6 w-3/4 bg-[#EAF2EF]"/><div className="mt-4 h-3 w-full bg-[#EAF2EF]"/><div className="mt-3 h-3 w-2/3 bg-[#EAF2EF]"/></div></div>)}</div>
   :error?<div className="border border-[#E8D7B1] bg-[#FBF4E5] p-6 text-sm leading-7 text-[#8B6B2A]">{error}<p className="mt-2 text-xs">تأكد أن Backend يعمل وأن NEXT_PUBLIC_API_URL يشير إلى عنوان الـ API الصحيح.</p></div>
   :events.length?<div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{events.map(event=><EventCard key={event.id} event={normalizeEvent(event)}/>)}</div>
-  :<div className="ice-card flex min-h-64 flex-col items-center justify-center p-10 text-center"><CalendarDays size={30} className="text-[#C39A3B]"/><h2 className="mt-5 text-lg font-extrabold text-[#193B3C]">لا توجد فعاليات منشورة حاليًا</h2><p className="mt-2 max-w-md text-sm leading-7 text-[#718788]">ستظهر الفعاليات هنا فور نشرها من لوحة إدارة ICE.</p></div>}
+  :<div className="ice-card flex min-h-64 flex-col items-center justify-center p-10 text-center"><CalendarDays size={30} className="text-[#C39A3B]"/><h2 className="mt-5 text-lg font-extrabold text-[#193B3C]">لا توجد فعاليات منشورة حاليًا</h2><p className="mt-2 max-w-md text-sm leading-7 text-[#718788]">ستظهر الفعاليات هنا فور نشرها من لوحة إدارة الفعاليات.</p></div>}
  </div>;
 }

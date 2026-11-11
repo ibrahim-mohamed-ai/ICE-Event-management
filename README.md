@@ -1,8 +1,8 @@
-# ICE Event Management
+# ICE Events Portal
 
-Standalone event-management platform for **Innovation, Creativity & Entrepreneurship Center (ICE) — OUST**.
+A standalone portal dedicated to event discovery, registration, ticketing and attendance operations. It is intended to be linked from the main ICE website; it is not a replacement or replica of the institution's website.
 
-The application is built around the ICE / OUST identity: deep petrol green, teal, warm ivory and OUST gold, with an Arabic-first RTL experience.
+The public experience is intentionally event-focused: browse published events, open event details, register and view the event calendar. Organizers use a separate administration area to manage events, venues, registrations, tickets and check-in. The interface is Arabic-first with RTL support.
 
 ## Brand palette
 
@@ -16,7 +16,7 @@ The application is built around the ICE / OUST identity: deep petrol green, teal
 
 ## Current product areas
 
-- Public homepage, live event listing, event details and university calendar
+- Public event portal with searchable event listing, event details, registration and event calendar
 - Event creation, lifecycle management and configurable public registration forms
 - Registration review, acceptance/rejection and ticket issuance
 - Invitations and event-specific acceptance, rejection and invitation email templates
