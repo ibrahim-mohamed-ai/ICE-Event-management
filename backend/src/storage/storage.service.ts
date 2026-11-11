@@ -312,7 +312,7 @@ export class StorageService {
     if (configured) return configured;
     if (!this.rootFolderPromise) {
       this.rootFolderPromise = (async () => {
-        const name = this.config.get<string>("storage.googleDrive.rootFolderName", "ICPC OUST Community Uploads");
+        const name = this.config.get<string>("storage.googleDrive.rootFolderName", "ICE OUST Event Uploads");
         return (await this.listFolder(name)) || this.createFolder(name);
       })().catch((error) => {
         this.rootFolderPromise = null;
