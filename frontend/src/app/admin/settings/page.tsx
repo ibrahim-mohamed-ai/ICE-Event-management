@@ -12,9 +12,9 @@ type PlatformSettings = Record<string, any>;
 
 const DEFAULT_FACULTIES: FacultyConfig[] = [
   { name: "CS", code: "2", isActive: true },
-  { name: "Business", code: "3", isActive: true },
-  { name: "Pharmacy", code: "1", isActive: true },
-  { name: "Engineering", code: "4", isActive: true },
+  { name: "B", code: "3", isActive: true },
+  { name: "PH", code: "1", isActive: true },
+  { name: "ENG", code: "4", isActive: true },
 ];
 const DEFAULT_LEVELS: AcademicLevelConfig[] = [
   { name: "First Year", code: "25", isActive: true, order: 1 },
