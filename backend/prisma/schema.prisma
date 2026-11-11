@@ -1022,6 +1022,7 @@ enum EventNotificationStatus {
 model Event {
   id                  String                @id @default(cuid())
   title               String
+  category            String?               @db.VarChar(100)
   description         String?               @db.Text
   location            String
   startDate           DateTime
