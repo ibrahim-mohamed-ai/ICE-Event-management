@@ -137,6 +137,24 @@ export class EventsController {
   }
 
   @Public()
+  @Get("public")
+  @ApiOperation({ summary: "List published events for the public ICE website" })
+  async getPublicEvents(
+    @Query("search") search?: string,
+    @Query("page") page?: number,
+    @Query("limit") limit?: number,
+  ) {
+    return this.eventsService.getPublicEvents({ search, page, limit });
+  }
+
+  @Public()
+  @Get("public/:id/overview")
+  @ApiOperation({ summary: "Get safe public details for a published event" })
+  async getPublicEventOverview(@Param("id") id: string) {
+    return { data: await this.eventsService.getPublicEventOverview(id) };
+  }
+
+  @Public()
   @Get("public/:id")
   @ApiOperation({ summary: "Get public event registration form and details" })
   async getPublicEvent(@Param("id") id: string) {
