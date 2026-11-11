@@ -3,9 +3,10 @@ import * as React from "react";
 import {Search,CalendarDays} from "lucide-react";
 import {EventCard} from "@/components/event-card";
 import {apiUrl} from "@/lib/api-url";
+import {categoryColor} from "@/lib/event-categories";
 
 type ApiEvent = {
-  id:string; title:string; description:string|null; location:string|null;
+  id:string; title:string; category:string|null; description:string|null; location:string|null;
   startDate:string; endDate:string|null; coverImage:string|null;
   registrationOpenAt:string|null; registrationCloseAt:string|null;
   registrationFormEnabled:boolean;
@@ -18,7 +19,7 @@ function normalizeEvent(event:ApiEvent){
     id:event.id,title:event.title,description:event.description||"تفاصيل الفعالية ستتوفر قريبًا.",
     location:event.location||"سيتم الإعلان عن المكان",date:event.startDate.slice(0,10),
     time:start.toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}),
-    category:"فعاليات جامعية",color:"teal" as const,
+    category:event.category||"فعاليات جامعية",color:(categoryColor(event.category) === "#D3A23B" || categoryColor(event.category) === "#D98C3E" || categoryColor(event.category) === "#C09A37" ? "gold" : categoryColor(event.category) === "#9073B6" ? "purple" : categoryColor(event.category) === "#5489C5" || categoryColor(event.category) === "#268AA0" ? "blue" : "teal") as "gold"|"teal"|"blue"|"purple",
   };
 }
 
