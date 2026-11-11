@@ -2,6 +2,10 @@
 
 Standalone NestJS API for ICE / OUST event management, registration, invitations, QR tickets, check-in, venue seating and event notifications.
 
+## Requirements
+
+Node.js 22.12.0 or newer, MySQL and Redis. The repository pins Node.js in `.nvmrc`.
+
 ## Local setup
 
 1. Copy `.env.example` to `.env`.
