@@ -90,6 +90,7 @@ export default function EventRegistrationPage(){
     {customQuestions.length?<div className="border-t border-[#E8ECE8] pt-6"><h3 className="font-extrabold text-[#193B3C]">أسئلة إضافية</h3><div className="mt-5 space-y-5">{customQuestions.map(q=><div key={q.id}><label className={label}>{q.title}{q.required?" *":""}</label>{q.description?<p className="mt-1 text-xs text-[#829495]">{q.description}</p>:null}{renderQuestion(q)}</div>)}</div></div>:null}
     <div className="border-t border-[#E8ECE8] pt-6"><p className="text-[11px] leading-6 text-[#829495]">بإرسال هذا النموذج، أنت تؤكد أن البيانات المدخلة صحيحة وأن فريق تنظيم الفعالية يمكنه استخدامها للتواصل معك بخصوص مشاركتك.</p><button type="submit" disabled={busy} className="mt-5 flex h-12 w-full items-center justify-center gap-2 px-4 text-sm font-bold disabled:opacity-60" style={{backgroundColor:theme.buttonStyle==="outline"?"transparent":theme.primaryColor,color:theme.buttonStyle==="outline"?theme.primaryColor:"#ffffff",border:"1px solid "+theme.primaryColor,borderRadius:theme.buttonStyle==="pill"?"999px":radius}}>{busy?<LoaderCircle size={17} className="animate-spin"/>:""}{theme.submitButtonText||"إرسال طلب التسجيل"}</button></div>
    </form>}
+   {theme.footerText?<div className="mt-6 text-center text-[10px]" style={{color:theme.mutedTextColor}}>{theme.footerText}</div>:null}
   </div>
  </main><SiteFooter/></>;
 }
