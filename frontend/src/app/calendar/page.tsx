@@ -8,7 +8,7 @@ import {EVENT_CATEGORIES,categoryColor} from "@/lib/event-categories";
 import {apiUrl} from "@/lib/api-url";
 
 type CalendarEvent={id:string;title:string;category:string|null;location:string|null;startDate:string;endDate:string|null};
-const weekdays=["السبت","الجمعة","الخميس","الأربعاء","الثلاثاء","الإثنين","الأحد"];
+const weekdays=["السبت","الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
 const monthNames=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 function textColor(category:string|null){
  const color=categoryColor(category);
