@@ -92,8 +92,8 @@ export class ExcelExportService {
 
   async generateMultiSheetWorkbook(sheets: ExcelSheetDef[]): Promise<Buffer> {
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = "ICPC OUST Community Platform";
-    workbook.lastModifiedBy = "ICPC OUST System";
+    workbook.creator = "ICE OUST Event Management";
+    workbook.lastModifiedBy = "ICE OUST System";
     workbook.created = new Date();
     workbook.modified = new Date();
 
@@ -124,7 +124,7 @@ export class ExcelExportService {
       headerRow.fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: "FF2563EB" }, // ICPC blue
+        fgColor: { argb: "FFD6A943" }, // OUST gold
       };
       headerRow.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
       headerRow.height = 26;
