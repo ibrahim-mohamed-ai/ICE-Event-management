@@ -602,6 +602,90 @@ export class EventsService implements OnModuleInit {
     return this.getEventById(event.id);
   }
 
+  async getPublicEvents(query: { search?: string; page?: number; limit?: number } = {}) {
+    const page = Math.max(1, Number(query.page) || 1);
+    const limit = Math.min(48, Math.max(1, Number(query.limit) || 24));
+    const skip = (page - 1) * limit;
+    const where: Prisma.EventWhereInput = { status: EventStatus.Published };
+
+    if (query.search?.trim()) {
+      const search = query.search.trim();
+      where.OR = [
+        { title: { contains: search } },
+        { location: { contains: search } },
+        { description: { contains: search } },
+      ];
+    }
+
+    const [total, events] = await Promise.all([
+      this.prisma.event.count({ where }),
+      this.prisma.event.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { startDate: "asc" },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          location: true,
+          startDate: true,
+          endDate: true,
+          registrationOpenAt: true,
+          registrationCloseAt: true,
+          registrationFormEnabled: true,
+          capacity: true,
+          coverImage: true,
+          themeConfig: true,
+          createdAt: true,
+        },
+      }),
+    ]);
+
+    return {
+      data: events.map((event) => ({
+        ...event,
+        startDate: event.startDate.toISOString(),
+        endDate: event.endDate?.toISOString() || null,
+        registrationOpenAt: event.registrationOpenAt?.toISOString() || null,
+        registrationCloseAt: event.registrationCloseAt?.toISOString() || null,
+        themeConfig: readEventThemeConfig(event.themeConfig),
+      })),
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  async getPublicEventOverview(id: string) {
+    const event = await this.prisma.event.findFirst({
+      where: { id, status: EventStatus.Published },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        location: true,
+        startDate: true,
+        endDate: true,
+        registrationOpenAt: true,
+        registrationCloseAt: true,
+        registrationFormEnabled: true,
+        capacity: true,
+        coverImage: true,
+        themeConfig: true,
+      },
+    });
+
+    if (!event) throw new NotFoundException("Published event not found.");
+
+    return {
+      ...event,
+      startDate: event.startDate.toISOString(),
+      endDate: event.endDate?.toISOString() || null,
+      registrationOpenAt: event.registrationOpenAt?.toISOString() || null,
+      registrationCloseAt: event.registrationCloseAt?.toISOString() || null,
+      themeConfig: readEventThemeConfig(event.themeConfig),
+    };
+  }
+
   async getEvents(query: { search?: string; status?: EventStatus; page?: number; limit?: number }) {
     const page = Math.max(1, Number(query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
