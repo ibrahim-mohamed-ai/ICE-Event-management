@@ -2,8 +2,7 @@ import Link from "next/link";
 import {ArrowDownLeft,ArrowUpLeft,CalendarDays,Lightbulb,Users,Sparkles} from "lucide-react";
 import {SiteHeader} from "@/components/site-header";
 import {SiteFooter} from "@/components/site-footer";
-import {EventCard} from "@/components/event-card";
-import {demoEvents} from "@/lib/demo-data";
+import {EventsListing} from "@/components/events-listing";
 export default function HomePage(){return <>
  <SiteHeader/>
  <main>
@@ -28,7 +27,7 @@ export default function HomePage(){return <>
    <div className="grid items-start gap-12 md:grid-cols-[.8fr_1.2fr]"><div><div className="eyebrow">01 / ABOUT ICE</div><h2 className="mt-5 text-4xl font-black leading-tight text-[#193B3C] sm:text-5xl">ليس مجرد مكان.<br/><span className="text-[#08777B]">إنه نقطة الانطلاق.</span></h2><div className="mt-6 flex items-center gap-3 text-xs font-bold text-[#A9822B]">اكتشاف المواهب <span>◆</span> تطبيق المعرفة <span>◆</span> صناعة الأثر</div></div><div className="max-w-2xl text-sm leading-9 text-[#607879] sm:text-base">يقدم مركز الابتكار والإبداع وريادة الأعمال ICE بيئة جامعية محفزة للابتكار والإبداع وريادة الأعمال، من خلال الأندية المتخصصة والفرق الطلابية والتجارب العملية. تساعد المنصة على اكتشاف الأنشطة والمشاركة فيها، وتمنح فرق التنظيم أدوات متكاملة لإدارة الفعاليات من الفكرة وحتى تسجيل الحضور.</div></div>
    <div className="mt-16 grid gap-4 md:grid-cols-3">{[{icon:Lightbulb,title:"ابتكر",text:"حوّل الأفكار إلى مشروعات وتجارب قابلة للتطبيق."},{icon:Users,title:"تعاون",text:"اجمع المواهب والفرق والشركاء في مساحة واحدة."},{icon:Sparkles,title:"اترك أثرًا",text:"نظّم فعاليات تصنع قيمة حقيقية داخل الجامعة وخارجها."}].map(item=><div key={item.title} className="border border-[#DDE5E1] bg-white p-7"><item.icon size={24} className="text-[#C59A38]"/><h3 className="mt-5 text-xl font-extrabold text-[#193B3C]">{item.title}</h3><p className="mt-3 text-sm leading-7 text-[#718788]">{item.text}</p></div>)}</div>
   </section>
-  <section className="bg-[#EEEDE5] py-24"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="flex flex-wrap items-end justify-between gap-6"><div><div className="eyebrow">02 / UPCOMING EVENTS</div><h2 className="mt-4 text-4xl font-black text-[#193B3C]">فعاليات قادمة</h2><p className="mt-3 text-sm text-[#718788]">مساحات للتعلم والتجربة والتواصل.</p></div><Link href="/events" className="inline-flex items-center gap-2 text-sm font-bold text-[#08777B]">كل الفعاليات <ArrowDownLeft size={17}/></Link></div><div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{demoEvents.slice(0,3).map(event=><EventCard key={event.id} event={event}/>)}</div><p className="mt-5 text-[11px] text-[#8A9691]">* المحتوى المعروض بيانات توضيحية مؤقتة لحين ربط المنصة بقاعدة بيانات الفعاليات.</p></div></section>
+  <section className="bg-[#EEEDE5] py-24"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="flex flex-wrap items-end justify-between gap-6"><div><div className="eyebrow">02 / UPCOMING EVENTS</div><h2 className="mt-4 text-4xl font-black text-[#193B3C]">فعاليات قادمة</h2><p className="mt-3 text-sm text-[#718788]">مساحات للتعلم والتجربة والتواصل.</p></div><Link href="/events" className="inline-flex items-center gap-2 text-sm font-bold text-[#08777B]">كل الفعاليات <ArrowDownLeft size={17}/></Link></div><div className="mt-10"><EventsListing/></div></div></section>
  </main>
  <SiteFooter/>
 </>;}
