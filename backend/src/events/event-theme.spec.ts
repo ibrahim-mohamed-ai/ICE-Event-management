@@ -66,7 +66,7 @@ describe("event-theme helpers", () => {
 
       expect(html).toContain("https://community.example.test/api/v1/events/theme-assets/00000000-0000-4000-8000-000000000001.png");
       expect(html).toContain("https://community.example.test/api/v1/events/theme-assets/00000000-0000-4000-8000-000000000002.webp");
-      expect(html).toContain("background-color:#f1f5f9");
+      expect(html).toContain("background-color:#f7f5ee");
       expect(html).toContain("font-family:Georgia, 'Times New Roman', serif");
       expect(html).toContain("border-radius:4px");
       expect(html).toContain("Registration details");
