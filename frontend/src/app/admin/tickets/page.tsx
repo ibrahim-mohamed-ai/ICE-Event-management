@@ -2,10 +2,11 @@
 
 import * as React from "react";
 import {
-  Armchair, CheckCircle2, Clock3, LoaderCircle, MapPin, RefreshCw,
+  Armchair, Camera, CheckCircle2, Clock3, LoaderCircle, MapPin, RefreshCw,
   ScanLine, Search, Ticket, Users,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
+import { CameraQrScannerModal } from "@/components/camera-qr-scanner-modal";
 
 type EventRecord = { id: string; title: string; startDate: string; status: string };
 type EventsResponse = { data: EventRecord[] };
@@ -48,6 +49,7 @@ export default function TicketsPage() {
   const [query, setQuery] = React.useState("");
   const [checkinFilter, setCheckinFilter] = React.useState("ALL");
   const [identifier, setIdentifier] = React.useState("");
+  const [cameraOpen, setCameraOpen] = React.useState(false);
   const [loadingEvents, setLoadingEvents] = React.useState(true);
   const [loading, setLoading] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
@@ -102,10 +104,10 @@ export default function TicketsPage() {
     return () => { active = false; };
   }, [eventId, query, checkinFilter, refresh]);
 
-  const checkIn = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const value = identifier.trim();
-    if (!eventId || !value) return;
+  const checkIn = async (event?: React.FormEvent, scannedValue?: string): Promise<boolean> => {
+    event?.preventDefault();
+    const value = (scannedValue ?? identifier).trim();
+    if (!eventId || !value) return false;
     setBusy(true);
     setError("");
     setSuccess("");
@@ -119,9 +121,11 @@ export default function TicketsPage() {
       setIdentifier("");
       setRefresh((current) => current + 1);
       inputRef.current?.focus();
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "تعذر تسجيل الحضور.");
       inputRef.current?.select();
+      return false;
     } finally {
       setBusy(false);
     }
@@ -159,6 +163,7 @@ export default function TicketsPage() {
           <div className="mx-auto flex h-14 w-14 items-center justify-center bg-[#EAF2EF] text-[#08777B]"><ScanLine size={26}/></div>
           <h2 className="mt-4 text-lg font-extrabold text-[#193B3C]">تسجيل حضور سريع</h2>
           <p className="mt-2 text-xs leading-6 text-[#718788]">امسح QR التذكرة أو اكتب كود التذكرة / رقم الطالب. قارئ QR الذي يعمل كلوحة مفاتيح مدعوم.</p>
+          <button type="button" onClick={() => setCameraOpen(true)} disabled={!eventId || busy} className="mt-4 inline-flex items-center gap-2 border border-[#DDE5E1] px-4 py-2.5 text-xs font-bold text-[#08777B] hover:bg-[#F6FAF8] disabled:opacity-50"><Camera size={15}/> فتح الكاميرا لمسح QR</button>
           <label htmlFor="ticket-identifier" className="sr-only">كود التذكرة أو رقم الطالب</label>
           <input ref={inputRef} id="ticket-identifier" autoComplete="off" value={identifier} onChange={(event) => setIdentifier(event.target.value)}
             className="mt-5 h-14 w-full border border-[#C8D8D1] px-4 text-center text-lg font-mono text-[#193B3C] outline-none focus:border-[#08777B]"
@@ -193,6 +198,7 @@ export default function TicketsPage() {
           : tickets.length ? <div className="overflow-x-auto"><table className="w-full min-w-[850px] text-right text-xs"><thead><tr className="border-b border-[#E8ECE8] text-[10px] text-[#829495]"><th className="px-3 py-3 font-bold">المشارك</th><th className="px-3 py-3 font-bold">البريد</th><th className="px-3 py-3 font-bold">كود التذكرة</th><th className="px-3 py-3 font-bold">رقم الطالب</th><th className="px-3 py-3 font-bold">المقعد</th><th className="px-3 py-3 font-bold">الحالة</th><th className="px-3 py-3 font-bold">وقت الحضور</th></tr></thead><tbody>{tickets.map((ticket) => <tr key={ticket.id} className="border-b border-[#F0F2F0] last:border-0"><td className="px-3 py-4 font-bold text-[#315456]">{ticket.fullName}</td><td className="px-3 py-4 text-[#718788]">{ticket.email}</td><td className="px-3 py-4 font-mono text-[#08777B]">{ticket.ticketCode}</td><td className="px-3 py-4 text-[#718788]">{ticket.studentId || "—"}</td><td className="px-3 py-4"><span className="inline-flex items-center gap-1 text-[#8B6B2A]"><Armchair size={13}/>{ticket.seatNumber || "—"}</span></td><td className="px-3 py-4"><span className={"px-2 py-1 text-[10px] font-bold "+(ticket.isCheckedIn?"bg-[#E7F3EF] text-[#217B68]":"bg-[#F8F1E1] text-[#A27A29]")}>{ticket.isCheckedIn?"حضر":"لم يحضر"}</span></td><td className="px-3 py-4 text-[#829495]">{ticket.checkedInAt ? new Date(ticket.checkedInAt).toLocaleString("ar-EG") : "—"}</td></tr>)}</tbody></table></div>
           : <div className="py-12 text-center"><MapPin size={26} className="mx-auto text-[#C39A3B]"/><p className="mt-3 text-sm font-bold text-[#193B3C]">لا توجد تذاكر مطابقة</p><p className="mt-2 text-xs text-[#829495]">تظهر التذاكر بعد قبول طلبات التسجيل أو إرسال الدعوات.</p></div>}
       </section> : null}
+    <CameraQrScannerModal isOpen={cameraOpen} onClose={() => setCameraOpen(false)} onScanSuccess={async (value) => { const accepted = await checkIn(undefined, value); if (accepted) setCameraOpen(false); }}/>
     </div>
   );
 }
