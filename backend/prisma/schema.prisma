@@ -1,0 +1,1571 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model CommunityLevel {
+  id          String               @id @default(cuid())
+  name        String               @unique
+  description String?              @db.Text
+  color       String               @default("#3B82F6")
+  status      CommunityLevelStatus @default(Active)
+  isPrivate   Boolean              @default(false)
+  order       Int                  @default(0)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  users              User[]
+  applications       Application[]
+  attendanceSessions AttendanceSession[]
+  subgroups          Subgroup[]
+  selectionLinks     GroupSelectionLink[]
+  selectionAssignments GroupSelectionAssignment[]
+  groupTransfers     GroupTransferRequest[]
+  sessions           SessionLevel[]
+  activityImports    ActivityImport[]
+  activityImportSessions ActivityImportSession[]
+}
+
+enum CommunityLevelStatus {
+  Active
+  Disabled
+}
+
+enum SubgroupStatus {
+  Active
+  Disabled
+}
+
+enum RoleCategory {
+  STUDENT
+  NON_STUDENT
+}
+
+enum CommunityMembershipStatus {
+  NOT_JOINED
+  APPROVED
+}
+
+enum MemberStatus {
+  Active
+  Inactive
+  Suspended
+}
+
+enum AttendanceStatus {
+  Present
+  Absent
+}
+
+enum SessionStatus {
+  Draft
+  Finalized
+}
+
+enum AttendanceMode {
+  Manual
+  NFC
+}
+
+enum NfcCardChangeRequestStatus {
+  Pending
+  Approved
+  Rejected
+}
+
+enum ApplicationStatus {
+  Pending
+  UnderReview
+  Interview
+  Accepted
+  Rejected
+}
+
+enum ImportedActivityType {
+  SHEET
+  CONTEST
+}
+
+enum ImportedActivityPlatform {
+  CODEFORCES
+  VJUDGE
+}
+
+enum PointCategory {
+  CONTEST
+  SHEET
+  ATTENDANCE
+  ADDITIONAL
+}
+
+
+enum ActivityType {
+  solve
+  attendance
+  sheet
+  contest
+  achievement
+}
+
+model User {
+  id                      String             @id @default(cuid())
+  name                    String
+  username                String             @unique
+  email                   String             @unique
+  pendingEmail            String?            @unique
+  emailVerifiedAt         DateTime?
+  sessionVersion          Int                @default(0)
+  passwordHash            String
+  avatar                  String?
+  levelId                 String?
+  level                   CommunityLevel?    @relation(fields: [levelId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  subgroupId              String?
+  subgroup                Subgroup?          @relation(fields: [subgroupId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  nfcCard                 NfcCard?
+  nfcCardChangeRequests   NfcCardChangeRequest[] @relation("NfcCardChangeStudent")
+  nfcCardChangeReviews    NfcCardChangeRequest[] @relation("NfcCardChangeReviewer")
+  emailVerificationTokens EmailVerificationToken[]
+  passwordResetTokens     PasswordResetToken[]
+  roleId                  String?
+  role                    Role?              @relation(fields: [roleId], references: [id])
+  communityMembershipStatus CommunityMembershipStatus @default(NOT_JOINED)
+  status                  MemberStatus       @default(Active)
+  studentCode             String?            @unique
+  phone                   String?
+  registrationAccountType String?
+  gender                  String?
+  university              String?
+  faculty                 String?
+  academicYear            String?
+  tShirtSizeUS            String?
+  tShirtSizeEU            String?
+  codeforcesUsername      String?
+  vjudgeUsername          String?
+  bio                     String?            @db.Text
+  joinedAt                DateTime           @default(now())
+  contestsCount           Int                @default(0)
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+  deletedAt               DateTime?
+
+  attendanceRecords       AttendanceRecord[]
+  pointAdjustments        PointAdjustment[]          @relation("UserAdjustments")
+  createdPointAdjustments PointAdjustment[]          @relation("CreatedAdjustments")
+  activityResults         ActivityResult[]
+  createdActivities       ActivityImport[]           @relation("ActivityCreatedBy")
+  createdActivityImportSessions ActivityImportSession[] @relation("ActivitySessionCreatedBy")
+  activities              Activity[]
+  userAchievements        UserAchievement[]
+  notifications           Notification[]
+  createdSessions         AttendanceSession[]
+  applications            Application[]
+  statusHistory           ApplicationStatusHistory[]
+  sessionMembers          AttendanceSessionMember[]
+  applicationNotes        ApplicationNote[]
+  emailCampaigns           EmailCampaign[] @relation("EmailCampaignCreatedBy")
+  emailRecipients         EmailRecipient[]
+  emailAudiences           EmailAudience[] @relation("EmailAudienceCreatedBy")
+  emailTemplates           EmailTemplate[] @relation("EmailTemplateCreatedBy")
+  emailAssets              EmailAsset[] @relation("EmailAssetUploadedBy")
+  eventsCreated            Event[]                    @relation("EventCreatedBy")
+  eventsEnded              Event[]                    @relation("EventEndedBy")
+  eventSubmissions         EventSubmission[]          @relation("EventSubmissionUser")
+  eventSubmissionsReviewed EventSubmission[]         @relation("EventSubmissionReviewedBy")
+  eventTickets             EventTicket[]              @relation("EventTicketUser")
+  eventTicketsCheckedIn    EventTicket[]              @relation("EventTicketCheckedInBy")
+  createdSelectionLinks    GroupSelectionLink[]       @relation("GroupSelectionLinkCreatedBy")
+  groupSelectionAssignment GroupSelectionAssignment?
+  groupSelectionVisits     GroupSelectionVisit[]
+  applicationNotifications ApplicationNotification[]
+  groupTransferRequests    GroupTransferRequest[]     @relation("StudentGroupTransferRequests")
+  reviewedGroupTransferRequests GroupTransferRequest[] @relation("ReviewedGroupTransferRequests")
+  swappedGroupTransferRequests  GroupTransferRequest[] @relation("SwappedGroupTransferRequests")
+  groupTransferNotifications    GroupTransferNotification[] @relation("UserGroupTransferNotifications")
+  strikes                       Strike[]                   @relation("UserStrikes")
+  strikesIssued                 Strike[]                   @relation("StrikesIssued")
+  strikesRevoked                Strike[]                   @relation("StrikesRevoked")
+  sessionsCreated               Session[]                  @relation("SessionCreatedBy")
+
+
+  @@index([username])
+  @@index([email])
+  @@index([studentCode])
+  @@index([levelId])
+  @@index([subgroupId])
+  @@index([roleId])
+  @@index([registrationAccountType])
+  @@index([codeforcesUsername])
+  @@index([vjudgeUsername])
+}
+
+model Subgroup {
+  id                   String                     @id @default(cuid())
+  levelId              String
+  level                CommunityLevel             @relation(fields: [levelId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  name                 String
+  description          String?                    @db.Text
+  status               SubgroupStatus             @default(Active)
+  maxCapacity          Int?
+  isPubliclyVisible    Boolean                    @default(true)
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+
+  users                User[]
+  attendanceSessions   AttendanceSession[]
+  selectionAssignments GroupSelectionAssignment[]
+  allowedInSelectionLinks GroupSelectionLinkAllowedSubgroup[]
+  fromGroupTransfers   GroupTransferRequest[] @relation("FromGroupTransfers")
+  toGroupTransfers     GroupTransferRequest[] @relation("ToGroupTransfers")
+  sessions             SessionGroup[]
+  activityImports      ActivityImport[]
+  activityImportSessions ActivityImportSession[]
+
+
+  @@unique([levelId, name])
+  @@index([levelId])
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email     String?
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+  @@index([email])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+}
+
+model NfcCard {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  uid       String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model NfcCardChangeRequest {
+  id              String                     @id @default(cuid())
+  studentId       String
+  student         User                       @relation("NfcCardChangeStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  currentCardUid  String
+  requestedNewUid String
+  status          NfcCardChangeRequestStatus @default(Pending)
+  createdAt       DateTime                   @default(now())
+  reviewedById    String?
+  reviewedBy      User?                      @relation("NfcCardChangeReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt      DateTime?
+  reason          String?                    @db.Text
+
+  @@index([studentId, status])
+  @@index([status, createdAt])
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  description String?
+  category    RoleCategory     @default(NON_STUDENT)
+  users       User[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  description String?
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model AttendanceSession {
+  id          String          @id @default(cuid())
+  date        String
+  time        String
+  levelId     String
+  level       CommunityLevel @relation(fields: [levelId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  subgroupId  String?
+  subgroup    Subgroup?      @relation(fields: [subgroupId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  mode        AttendanceMode @default(Manual)
+  status      SessionStatus  @default(Draft)
+  createdById String?
+  createdBy   User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  records        AttendanceRecord[]
+  sessionMembers AttendanceSessionMember[]
+  pointAdjustments PointAdjustment[]
+
+  @@index([date])
+  @@index([levelId])
+  @@index([subgroupId])
+}
+
+model AttendanceSessionMember {
+  id        String            @id @default(cuid())
+  sessionId String
+  session   AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime          @default(now())
+
+  @@unique([sessionId, userId])
+  @@index([sessionId])
+  @@index([userId])
+}
+
+model AttendanceRecord {
+  id        String            @id @default(cuid())
+  sessionId String
+  session   AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    AttendanceStatus
+  markedById String?
+  markedAt  DateTime          @default(now())
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@unique([sessionId, userId])
+  @@index([userId])
+  @@index([status])
+}
+
+model PointAdjustment {
+  id                  String          @id @default(cuid())
+  userId              String
+  user                User            @relation("UserAdjustments", fields: [userId], references: [id], onDelete: Cascade)
+  amount              Int
+  category            PointCategory   @default(ADDITIONAL)
+  previousPoints      Int
+  newPoints           Int
+  reason              String
+  createdById         String?
+  createdBy           User?           @relation("CreatedAdjustments", fields: [createdById], references: [id], onDelete: SetNull)
+  attendanceSessionId String?
+  attendanceSession   AttendanceSession? @relation(fields: [attendanceSessionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  createdAt            DateTime        @default(now())
+
+  @@index([userId])
+  @@index([category])
+  @@index([attendanceSessionId])
+  @@unique([userId, attendanceSessionId, category])
+}
+
+model Application {
+  id               String                     @id @default(cuid())
+  userId           String?
+  user             User?                      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  applicantName    String
+  email            String
+  phone            String?
+  university       String                     @default("Obour University for Science and Technology")
+  hasCompeted      String?
+  languages        String
+  codeforcesRating Int?
+  problemsSolved   Int                        @default(0)
+  levelId          String
+  level            CommunityLevel             @relation(fields: [levelId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  motivation       String                     @db.Text
+  goals            String                     @db.Text
+  status           ApplicationStatus          @default(Pending)
+  notes            ApplicationNote[]
+  answers          ApplicationAnswer[]
+  statusHistory    ApplicationStatusHistory[]
+  emailRecipients  EmailRecipient[]
+  applicationNotifications ApplicationNotification[]
+  groupSelectionAssignments GroupSelectionAssignment[]
+  submittedAt      DateTime                   @default(now())
+  reviewedById     String?
+  reviewedAt       DateTime?
+  createdAt        DateTime                   @default(now())
+  updatedAt        DateTime                   @updatedAt
+
+  @@index([status])
+  @@index([email])
+  @@index([userId])
+  @@index([levelId])
+}
+
+enum QuestionType {
+  ShortText
+  LongText
+  Number
+  Select
+  MultiSelect
+  YesNo
+}
+
+model ApplicationQuestion {
+  id          String       @id @default(cuid())
+  title       String
+  description String?
+  type        QuestionType @default(ShortText)
+  options     String?      @db.Text
+  required    Boolean      @default(true)
+  order       Int          @default(0)
+  enabled     Boolean      @default(true)
+  deletedAt   DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model ApplicationAnswer {
+  id            String       @id @default(cuid())
+  applicationId String
+  application   Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  questionId    String?
+  questionTitle String
+  questionType  QuestionType
+  options       String?      @db.Text
+  required      Boolean      @default(true)
+  order         Int          @default(0)
+  answer        String       @db.Text
+  createdAt     DateTime     @default(now())
+
+  @@index([applicationId])
+}
+
+model ApplicationStatusHistory {
+  id            String            @id @default(cuid())
+  applicationId String
+  application   Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  fromStatus    ApplicationStatus
+  toStatus      ApplicationStatus
+  changedById   String?
+  changedBy     User?             @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  reason        String?           @db.Text
+  createdAt     DateTime          @default(now())
+
+  @@index([applicationId])
+}
+
+model ApplicationLock {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model ApplicationNote {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  authorId      String?
+  author        User?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName    String
+  content       String      @db.Text
+  createdAt     DateTime    @default(now())
+
+  @@index([applicationId])
+  @@index([authorId])
+}
+
+enum ApplicationNotificationType {
+  ACCEPTANCE
+}
+
+enum ApplicationNotificationStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+}
+
+model ApplicationNotification {
+  id             String                        @id @default(cuid())
+  applicationId  String?
+  application    Application?                  @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  userId         String?
+  user           User?                         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  recipientEmail String
+  recipientName  String
+  levelName      String
+  subgroupName   String?
+  type           ApplicationNotificationType   @default(ACCEPTANCE)
+  status            ApplicationNotificationStatus @default(PENDING)
+  attempts          Int                           @default(0)
+  lastError         String?                       @db.Text
+  sentAt            DateTime?
+  nextAttemptAt     DateTime?                     @default(now())
+  lastAttemptAt     DateTime?
+  claimToken        String?
+  claimExpiresAt    DateTime?
+  idempotencyKey    String                        @unique
+  deliveryMode      String?
+  messageId         String?
+  createdAt         DateTime                      @default(now())
+  updatedAt         DateTime                      @updatedAt
+
+  @@index([applicationId])
+  @@index([userId])
+  @@index([status, nextAttemptAt])
+  @@index([claimExpiresAt])
+  @@index([recipientEmail])
+}
+
+enum EmailCampaignStatus {
+  Draft
+  Scheduled
+  Queued
+  Sending
+  Completed
+  PartiallyFailed
+  Failed
+  Cancelled
+}
+
+enum EmailRecipientStatus {
+  Pending
+  Sending
+  Sent
+  Failed
+  Cancelled
+}
+
+enum EmailSendAttemptStatus {
+  Sent
+  Failed
+}
+
+enum EmailRecipientSourceType {
+  USER
+  APPLICATION
+  EXTERNAL
+}
+
+model EmailCampaign {
+  id                 String              @id @default(cuid())
+  name               String
+  subject            String
+  previewText        String?
+  htmlBody           String              @db.Text
+  textBody           String?             @db.Text
+  audienceDefinition Json
+  layout             String              @default("default")
+  status             EmailCampaignStatus @default(Draft)
+  createdById        String?
+  createdBy          User?               @relation("EmailCampaignCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  scheduledAt        DateTime?
+  timezone           String?
+  queuedAt           DateTime?
+  startedAt          DateTime?
+  completedAt        DateTime?
+  cancelledAt        DateTime?
+  recipientCount     Int                 @default(0)
+  pendingCount       Int                 @default(0)
+  sendingCount       Int                 @default(0)
+  sentCount          Int                 @default(0)
+  failedCount        Int                 @default(0)
+  cancelledCount     Int                 @default(0)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  recipients         EmailRecipient[]
+  attachments        EmailCampaignAttachment[]
+
+  @@index([status])
+  @@index([scheduledAt])
+  @@index([createdAt])
+  @@index([createdById])
+}
+
+model EmailRecipient {
+  id                String                    @id @default(cuid())
+  campaignId        String
+  campaign          EmailCampaign              @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId            String?
+  user              User?                       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  applicationId     String?
+  application       Application?               @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  email             String
+  normalizedEmail   String
+  displayName       String?
+  sourceType        EmailRecipientSourceType
+  sourceId          String?
+  status            EmailRecipientStatus       @default(Pending)
+  attempts          Int                        @default(0)
+  claimedAt         DateTime?
+  sentAt            DateTime?
+  failedAt          DateTime?
+  lastError         String?                    @db.Text
+  providerMessageId String?
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
+
+  sendAttempts      EmailSendAttempt[]
+
+  @@unique([campaignId, normalizedEmail])
+  @@index([campaignId, status])
+  @@index([status, claimedAt])
+  @@index([email])
+  @@index([normalizedEmail])
+  @@index([userId])
+  @@index([applicationId])
+}
+
+model EmailSendAttempt {
+  id                 String                 @id @default(cuid())
+  recipientId        String
+  recipient          EmailRecipient          @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  attemptNumber      Int
+  status             EmailSendAttemptStatus
+  errorClassification String?
+  errorMessage       String?                @db.Text
+  providerMessageId  String?
+  createdAt          DateTime               @default(now())
+
+  @@unique([recipientId, attemptNumber])
+  @@index([recipientId, createdAt])
+}
+
+model EmailTemplate {
+  id          String    @id @default(cuid())
+  name        String
+  subject     String
+  previewText String?
+  htmlBody    String    @db.Text
+  textBody    String?   @db.Text
+  layout      String    @default("default")
+  variables   Json?
+  createdById String?
+  createdBy   User?     @relation("EmailTemplateCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  archivedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([archivedAt])
+  @@index([createdById])
+}
+
+model EmailAudience {
+  id          String    @id @default(cuid())
+  name        String
+  definition  Json
+  createdById String?
+  createdBy   User?     @relation("EmailAudienceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  archivedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([archivedAt])
+  @@index([createdById])
+}
+
+model EmailAsset {
+  id               String    @id @default(cuid())
+  originalFilename String
+  storageKey       String    @unique
+  mimeType         String
+  size             Int
+  uploadedById     String?
+  uploadedBy       User?     @relation("EmailAssetUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+  description      String?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  attachments      EmailCampaignAttachment[]
+
+  @@index([deletedAt])
+  @@index([uploadedById])
+}
+
+model EmailCampaignAttachment {
+  campaignId String
+  assetId    String
+  sortOrder  Int          @default(0)
+  campaign   EmailCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  asset      EmailAsset    @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@id([campaignId, assetId])
+  @@index([assetId])
+}
+
+model ActivityImport {
+  id              String                   @id @default(cuid())
+  name            String
+  type            ImportedActivityType
+  platform        ImportedActivityPlatform
+  date            DateTime
+  description     String?                  @db.Text
+  sourceUrl       String?
+  scoringMode     String                   @default("SOLVED")
+  pointsPerSolved Int?                     @default(100)
+  scoreAsPoints   Boolean                  @default(false)
+  scoringFormula  String?
+  scoringConfigJson String?                @db.Text
+  scoringVersion  Int?                     @default(1)
+  identityHash    String                   @unique @db.Char(64)
+  levelId         String
+  level           CommunityLevel           @relation(fields: [levelId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  subgroupId      String?
+  subgroup        Subgroup?                @relation(fields: [subgroupId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  createdById     String?
+  createdBy       User?                    @relation("ActivityCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+  results         ActivityResult[]
+
+  @@index([levelId])
+  @@index([subgroupId])
+  @@index([date])
+  @@index([type])
+}
+
+model ActivityImportSession {
+  id                String                   @id @default(cuid())
+  token             String                   @unique
+  name              String
+  type              ImportedActivityType
+  platform          ImportedActivityPlatform
+  date              DateTime
+  levelId           String
+  subgroupId        String?
+  description       String?                  @db.Text
+  sourceUrl         String?
+  scoringMode       String                   @default("SOLVED")
+  pointsPerSolved   Int?                     @default(100)
+  scoreAsPoints     Boolean                  @default(false)
+  scoringFormula    String?
+  scoringConfigJson String?                  @db.Text
+  scoringVersion    Int?                     @default(1)
+  createdById       String
+  validatedDataJson String                   @db.LongText
+  totalRows         Int
+  validRows         Int
+  errorRows         Int
+  status            String                   @default("PENDING")
+  expiresAt         DateTime
+  createdAt         DateTime                 @default(now())
+  confirmedAt       DateTime?
+
+  level             CommunityLevel           @relation(fields: [levelId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  subgroup          Subgroup?                @relation(fields: [subgroupId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  createdBy         User                     @relation("ActivitySessionCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([createdById])
+  @@index([expiresAt])
+  @@index([status])
+}
+
+model ActivityResult {
+  id            String          @id @default(cuid())
+  activityId    String
+  activity      ActivityImport  @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rawUsername   String
+  subgroupId    String?
+  groupName     String?
+  solvedCount   Int             @default(0)
+  rank          Int?
+  score         Float?
+  penalty       Int?
+  points        Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@unique([activityId, userId])
+  @@index([userId])
+  @@index([activityId])
+}
+
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  category  String
+  date      DateTime @default(now())
+  author    String
+  excerpt   String
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CommunityEvent {
+  id        String   @id @default(cuid())
+  title     String
+  date      String
+  time      String
+  location  String
+  organizer String
+  status    String   @default("Upcoming")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ResourceLink {
+  id          String   @id @default(cuid())
+  title       String
+  category    String
+  url         String
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Achievement {
+  id               String            @id @default(cuid())
+  title            String
+  description      String
+  icon             String
+  userAchievements UserAchievement[]
+  createdAt        DateTime          @default(now())
+}
+
+model UserAchievement {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  unlockedAt    DateTime    @default(now())
+
+  @@unique([userId, achievementId])
+  @@index([userId])
+}
+
+model Activity {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      ActivityType
+  title     String
+  detail    String?
+  timestamp DateTime     @default(now())
+
+  @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}
+
+model AuditLog {
+  id                String   @id @default(cuid())
+  timestamp         DateTime @default(now())
+  actorId           String?
+  actorNameSnapshot String?
+  actor             String
+  action            String
+  target            String
+  metadata          String?  @db.LongText
+  status            String   @default("Success")
+  ipAddress         String?
+
+  @@index([timestamp])
+  @@index([actorId])
+  @@index([actor])
+}
+
+model PlatformSetting {
+  key         String   @id
+  value       String   @db.Text
+  category    String
+  description String?
+  updatedAt   DateTime @updatedAt
+}
+
+enum EventAudienceMode {
+  UNIVERSITY_ONLY
+  UNIVERSITY_AND_EXTERNAL
+}
+
+enum EventSeatingMode {
+  NONE
+  COMBINED
+  GENDER_SEPARATED
+}
+
+enum EventSeatOrderingMode {
+  LEFT_TO_RIGHT
+  CENTER_OUT
+}
+
+enum EventSeatAssignmentTiming {
+  ON_INVITATION
+  ON_CHECK_IN
+}
+
+enum EventStatus {
+  Draft
+  Published
+  Ended
+  Cancelled
+}
+
+model VenueTemplate {
+  id             String   @id @default(cuid())
+  name           String   @unique
+  description    String?  @db.Text
+  isActive       Boolean  @default(true)
+  hasSeatLayout  Boolean  @default(true)
+  partitionCount Int      @default(1)
+  layoutData     Json?
+  notes          String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  events         Event[]
+
+  @@index([isActive])
+}
+
+model EventSeatReservation {
+  id          String   @id @default(cuid())
+  eventId     String
+  ticketId    String   @unique
+  seatNumber  String
+  partitionId String
+  rowNumber   Int
+  seatIndex   Int
+  gender      String?
+  createdAt   DateTime @default(now())
+
+  event       Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticket      EventTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, seatNumber])
+  @@index([eventId, partitionId])
+}
+
+enum EventFormQuestionType {
+  ShortText
+  LongText
+  SingleChoice
+  MultiChoice
+  Dropdown
+  Email
+  Phone
+  Number
+  Date
+  YesNo
+}
+
+enum EventSubmissionStatus {
+  Pending
+  Accepted
+  Rejected
+}
+
+enum EventTicketSource {
+  FORM_SUBMISSION
+  CUSTOM_INVITATION
+  BULK_INVITATION
+}
+
+enum EventAttendeeType {
+  STUDENT
+  NON_STUDENT
+}
+
+enum EventTicketStatus {
+  Active
+  Cancelled
+  Revoked
+}
+
+enum EventNotificationType {
+  ACCEPTANCE
+  REJECTION
+  INVITATION
+  SEAT_ASSIGNED
+}
+
+enum EventNotificationStatus {
+  PENDING
+  DISPATCHED
+  SENT
+  FAILED
+}
+
+model Event {
+  id                  String                @id @default(cuid())
+  title               String
+  description         String?               @db.Text
+  location            String
+  startDate           DateTime
+  endDate             DateTime?
+  registrationOpenAt  DateTime?
+  registrationCloseAt DateTime?
+  capacity            Int?
+  audienceMode        EventAudienceMode     @default(UNIVERSITY_ONLY)
+  registrationFormEnabled Boolean             @default(true)
+  autoApproveUniversityStudents Boolean        @default(true)
+  universityCapacity  Int?
+  externalCapacity    Int?
+  venueTemplateId     String?
+  venueTemplate       VenueTemplate?        @relation(fields: [venueTemplateId], references: [id], onDelete: SetNull)
+  venueSnapshot       Json?
+  seatingMode         EventSeatingMode      @default(NONE)
+  seatOrderingMode    EventSeatOrderingMode @default(LEFT_TO_RIGHT)
+  seatAssignmentTiming EventSeatAssignmentTiming @default(ON_INVITATION)
+  genderSeatingConfig Json?
+  status              EventStatus           @default(Draft)
+  coverImage          String?
+  themeConfig         Json?
+  showCountdownOnWebsite Boolean @default(false)
+  createdById         String?
+  createdBy           User?                 @relation("EventCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  endedAt             DateTime?
+  endedById           String?
+  endedBy             User?                 @relation("EventEndedBy", fields: [endedById], references: [id], onDelete: SetNull)
+  form                EventForm?
+  emailSettings       EventEmailSettings?
+  submissions         EventSubmission[]
+  tickets             EventTicket[]
+  seatReservations    EventSeatReservation[]
+  notifications       EventNotification[]
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  @@index([status])
+  @@index([startDate])
+  @@index([showCountdownOnWebsite])
+  @@index([createdById])
+  @@index([venueTemplateId])
+}
+
+model EventForm {
+  id          String              @id @default(cuid())
+  eventId     String              @unique
+  event       Event               @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title       String?
+  description String?             @db.Text
+  isPublished Boolean             @default(false)
+  questions   EventFormQuestion[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+}
+
+model EventFormQuestion {
+  id          String                @id @default(cuid())
+  formId      String
+  form        EventForm             @relation(fields: [formId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  type        EventFormQuestionType @default(ShortText)
+  options     String?               @db.Text
+  required    Boolean               @default(true)
+  order       Int                   @default(0)
+  enabled     Boolean               @default(true)
+  isSystem    Boolean               @default(false)
+  systemKey   String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  @@unique([formId, systemKey])
+  @@index([formId, order])
+}
+
+model EventSubmission {
+  id                 String                @id @default(cuid())
+  eventId            String
+  event              Event                 @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  studentId          String?
+  fullName           String
+  email              String
+  phone              String?
+  userId             String?
+  user               User?                 @relation("EventSubmissionUser", fields: [userId], references: [id], onDelete: SetNull)
+  affiliation        String                @default("INTERNAL")
+  institution        String?               @db.VarChar(255)
+  nationalId         String?
+  idCardStorageKey   String?
+  idCardOriginalName String?
+  idCardMimeType     String?
+  gender             String?
+  faculty            String?
+  academicYear       String?
+  customCode         String?               @db.VarChar(100)
+  status             EventSubmissionStatus @default(Pending)
+  reviewedById       String?
+  reviewedBy         User?                 @relation("EventSubmissionReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt         DateTime?
+  rejectionReason    String?               @db.Text
+  answers            EventSubmissionAnswer[]
+  ticket             EventTicket?
+  notifications      EventNotification[]
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+
+  @@unique([eventId, studentId])
+  @@index([eventId, status])
+  @@index([email])
+  @@index([phone])
+  @@index([studentId])
+  @@index([userId])
+  @@index([nationalId])
+  @@index([affiliation])
+}
+
+model EventSubmissionAnswer {
+  id            String                @id @default(cuid())
+  submissionId  String
+  submission    EventSubmission       @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  questionId    String?
+  questionTitle String
+  questionType  EventFormQuestionType
+  options       String?               @db.Text
+  required      Boolean               @default(true)
+  order         Int                   @default(0)
+  isSystem      Boolean               @default(false)
+  systemKey     String?
+  answer        String                @db.Text
+  createdAt     DateTime              @default(now())
+
+  @@index([submissionId])
+}
+
+model EventTicket {
+  id               String            @id @default(cuid())
+  eventId          String
+  event            Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  source           EventTicketSource
+  submissionId     String?           @unique
+  submission       EventSubmission?  @relation(fields: [submissionId], references: [id], onDelete: SetNull)
+  attendeeType     EventAttendeeType
+  studentId        String?
+  ticketCode       String
+  fullName         String
+  email            String
+  phone            String?
+  userId           String?
+  user             User?             @relation("EventTicketUser", fields: [userId], references: [id], onDelete: SetNull)
+  seatNumber       String?
+  affiliation      String            @default("INTERNAL")
+  institution      String?           @db.VarChar(255)
+  gender           String?
+  faculty          String?
+  academicYear     String?
+  customCode       String?           @db.VarChar(100)
+  seatReservation  EventSeatReservation?
+  status           EventTicketStatus @default(Active)
+  isCheckedIn      Boolean           @default(false)
+  checkedInAt      DateTime?
+  checkedInById    String?
+  checkedInBy      User?             @relation("EventTicketCheckedInBy", fields: [checkedInById], references: [id], onDelete: SetNull)
+  invitationSentAt DateTime?
+  invitationError  String?           @db.Text
+  notifications    EventNotification[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@unique([eventId, ticketCode])
+  @@index([eventId, isCheckedIn])
+  @@index([eventId, status])
+  @@index([eventId, studentId])
+  @@index([eventId, seatNumber])
+  @@index([ticketCode])
+  @@index([userId])
+  @@index([email])
+  @@index([phone])
+}
+
+model EventEmailSettings {
+  id                         String   @id @default(cuid())
+  eventId                    String   @unique
+  event                      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  sendAcceptanceEmail        Boolean  @default(true)
+  sendRejectionEmail         Boolean  @default(true)
+  includeQrInAcceptanceEmail Boolean  @default(true)
+  sendInvitationEmail        Boolean  @default(true)
+  acceptanceSubject          String?
+  acceptanceHtml             String?  @db.Text
+  acceptanceText             String?  @db.Text
+  rejectionSubject           String?
+  rejectionHtml              String?  @db.Text
+  rejectionText              String?  @db.Text
+  invitationSubject          String?
+  invitationHtml             String?  @db.Text
+  invitationText             String?  @db.Text
+  accentColor                String?  @default("#3b82f6")
+  bannerUrl                  String?
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+}
+
+model EventNotification {
+  id             String                  @id @default(cuid())
+  eventId        String
+  event          Event                   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  submissionId   String?
+  submission     EventSubmission?        @relation(fields: [submissionId], references: [id], onDelete: SetNull)
+  ticketId       String?
+  ticket         EventTicket?            @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  recipientEmail String
+  type           EventNotificationType
+  status         EventNotificationStatus @default(PENDING)
+  attempts       Int                     @default(0)
+  lastError      String?                 @db.Text
+  sentAt             DateTime?
+  idempotencyKey     String                  @unique
+  jobId                  String?
+  dispatchToken          String?
+  deliveryClaimToken     String?
+  deliveryClaimExpiresAt DateTime?
+  dispatchedAt           DateTime?
+  resendCount            Int                     @default(0)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+
+  @@index([eventId, type])
+  @@index([eventId, status])
+  @@index([submissionId])
+  @@index([ticketId])
+  @@index([recipientEmail])
+  @@index([dispatchToken])
+  @@index([deliveryClaimToken])
+  @@index([deliveryClaimExpiresAt])
+}
+
+enum GroupSelectionScope {
+  ALL_ELIGIBLE
+  SPECIFIC_LEVEL
+}
+
+enum GroupSelectionLinkStatus {
+  Active
+  Inactive
+  Expired
+}
+
+model GroupSelectionLink {
+  id          String                   @id @default(cuid())
+  token       String?                  @unique
+  tokenHash   String                   @unique
+  title       String
+  description String?                  @db.Text
+  scope       GroupSelectionScope      @default(ALL_ELIGIBLE)
+  levelId     String?
+  level       CommunityLevel?          @relation(fields: [levelId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  status      GroupSelectionLinkStatus @default(Active)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdById String?
+  createdBy   User?                    @relation("GroupSelectionLinkCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime                 @default(now())
+  updatedAt   DateTime                 @updatedAt
+
+  assignments GroupSelectionAssignment[]
+  visits      GroupSelectionVisit[]
+  events      GroupSelectionEvent[]
+  allowedSubgroups GroupSelectionLinkAllowedSubgroup[]
+
+  @@index([tokenHash])
+  @@index([status])
+  @@index([levelId])
+  @@index([createdById])
+}
+
+model GroupSelectionAssignment {
+  id            String             @id @default(cuid())
+  linkId        String
+  link          GroupSelectionLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  applicationId String?
+  application   Application?       @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  userId        String             @unique
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  levelId    String
+  level      CommunityLevel     @relation(fields: [levelId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  subgroupId String
+  subgroup   Subgroup           @relation(fields: [subgroupId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  assignedAt DateTime           @default(now())
+  createdAt  DateTime           @default(now())
+
+  @@index([linkId, subgroupId])
+  @@index([subgroupId])
+  @@index([levelId])
+  @@index([applicationId])
+}
+
+model GroupSelectionVisit {
+  id              String             @id @default(cuid())
+  linkId          String
+  link            GroupSelectionLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  visitorHash     String
+  userId          String?
+  user            User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  isVerified      Boolean            @default(false)
+  action          String             @default("view")
+  rejectionReason String?
+  createdAt       DateTime           @default(now())
+
+  @@index([linkId, createdAt])
+  @@index([linkId, visitorHash])
+}
+
+model GroupSelectionEvent {
+  id        String             @id @default(cuid())
+  linkId    String
+  link      GroupSelectionLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actorName String?
+  action    String
+  details   String?            @db.Text
+  createdAt DateTime           @default(now())
+
+  @@index([linkId, createdAt])
+}
+
+model GroupSelectionLinkAllowedSubgroup {
+  id         String             @id @default(cuid())
+  linkId     String
+  link       GroupSelectionLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  subgroupId String
+  subgroup   Subgroup           @relation(fields: [subgroupId], references: [id], onDelete: Cascade)
+  createdAt  DateTime           @default(now())
+
+  @@unique([linkId, subgroupId])
+  @@index([linkId])
+  @@index([subgroupId])
+}
+
+enum GroupTransferRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  EXPIRED
+}
+
+model GroupTransferRequest {
+  id                    String                     @id @default(cuid())
+  userId                String
+  user                  User                       @relation("StudentGroupTransferRequests", fields: [userId], references: [id], onDelete: Cascade)
+  levelId               String
+  level                 CommunityLevel             @relation(fields: [levelId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  fromSubgroupId        String
+  fromSubgroup          Subgroup                   @relation("FromGroupTransfers", fields: [fromSubgroupId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  toSubgroupId          String
+  toSubgroup            Subgroup                   @relation("ToGroupTransfers", fields: [toSubgroupId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  reason                String?                    @db.Text
+  status                GroupTransferRequestStatus @default(PENDING)
+  periodId              String                     @default("default")
+  resolution            String?
+  reviewerId            String?
+  reviewer              User?                      @relation("ReviewedGroupTransferRequests", fields: [reviewerId], references: [id], onDelete: SetNull)
+  reviewNote            String?                    @db.Text
+  swappedWithRequestId  String?
+  swappedWithUserId     String?
+  swappedWithUser       User?                      @relation("SwappedGroupTransferRequests", fields: [swappedWithUserId], references: [id], onDelete: SetNull)
+  processedAt           DateTime?
+  createdAt             DateTime                   @default(now())
+  updatedAt             DateTime                   @updatedAt
+
+  notifications         GroupTransferNotification[]
+
+  @@index([userId])
+  @@index([levelId])
+  @@index([fromSubgroupId])
+  @@index([toSubgroupId])
+  @@index([status])
+  @@index([periodId, status])
+  @@index([swappedWithRequestId])
+}
+
+enum GroupTransferNotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model GroupTransferNotification {
+  id                 String                          @id @default(cuid())
+  transferRequestId  String
+  transferRequest    GroupTransferRequest            @relation(fields: [transferRequestId], references: [id], onDelete: Cascade)
+  userId             String
+  user               User                            @relation("UserGroupTransferNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  recipientEmail     String
+  recipientName      String
+  notificationType   String
+  destinationGroup   String?
+  sourceGroup        String?
+  status             GroupTransferNotificationStatus @default(PENDING)
+  attempts           Int                             @default(0)
+  lastError          String?                         @db.Text
+  sentAt             DateTime?
+  nextAttemptAt      DateTime?                       @default(now())
+  lastAttemptAt      DateTime?
+  claimToken         String?
+  claimExpiresAt     DateTime?
+  idempotencyKey     String                          @unique
+  deliveryMode       String?
+  messageId          String?
+  createdAt          DateTime                        @default(now())
+  updatedAt          DateTime                        @updatedAt
+
+  @@index([transferRequestId])
+  @@index([userId])
+  @@index([status])
+  @@index([status, nextAttemptAt])
+  @@index([claimExpiresAt])
+}
+
+enum StrikeStatus {
+  Active
+  Revoked
+}
+
+model Strike {
+  id               String       @id @default(cuid())
+  userId           String
+  user             User         @relation("UserStrikes", fields: [userId], references: [id], onDelete: Cascade)
+  points           Int          @default(1)
+  reason           String       @db.Text
+  issuedById       String?
+  issuedBy         User?        @relation("StrikesIssued", fields: [issuedById], references: [id], onDelete: SetNull)
+  status           StrikeStatus @default(Active)
+  revokedAt        DateTime?
+  revokedById      String?
+  revokedBy        User?        @relation("StrikesRevoked", fields: [revokedById], references: [id], onDelete: SetNull)
+  revocationReason String?      @db.Text
+  idempotencyKey     String?      @unique
+  emailStatus        String       @default("PENDING")
+  emailAttempts      Int          @default(0)
+  emailLastError     String?      @db.Text
+  emailSentAt        DateTime?
+  emailLastAttemptAt DateTime?
+  emailDeliveryMode  String?
+  emailMessageId     String?
+  emailClaimToken    String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([userId, status])
+  @@index([issuedById])
+  @@index([createdAt])
+  @@index([emailStatus])
+}
+
+enum SessionPublishStatus {
+  Draft
+  Published
+  Archived
+}
+
+enum SessionContentSource {
+  YOUTUBE
+  GOOGLE_DRIVE
+}
+
+enum SessionAudienceType {
+  ALL_STUDENTS
+  LEVELS
+  GROUPS
+  CUSTOM
+}
+
+enum SessionMaterialType {
+  FILE
+  LINK
+}
+
+model Session {
+  id            String               @id @default(cuid())
+  title         String
+  description   String?              @db.Text
+  instructor    String?
+  sessionDate   DateTime?
+  duration      Int?
+  coverImage    String?              @db.Text
+  status        SessionPublishStatus @default(Draft)
+  contentSource SessionContentSource
+  contentUrl    String               @db.Text
+  audienceType  SessionAudienceType  @default(ALL_STUDENTS)
+  createdById   String?
+  createdBy     User?                @relation("SessionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  materials     SessionMaterial[]
+  levels        SessionLevel[]
+  groups        SessionGroup[]
+
+  @@index([status])
+  @@index([sessionDate])
+  @@index([createdById])
+}
+
+model SessionLevel {
+  sessionId String
+  session   Session        @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  levelId   String
+  level     CommunityLevel @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, levelId])
+  @@index([levelId])
+  @@index([sessionId])
+}
+
+model SessionGroup {
+  sessionId  String
+  session    Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  subgroupId String
+  subgroup   Subgroup  @relation(fields: [subgroupId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, subgroupId])
+  @@index([subgroupId])
+  @@index([sessionId])
+}
+
+model SessionMaterial {
+  id          String              @id @default(cuid())
+  sessionId   String
+  session     Session             @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  type        SessionMaterialType
+  title       String
+  description String?             @db.Text
+  category    String?
+  url         String?             @db.Text
+  storageKey  String?             @db.Text
+  fileName    String?
+  fileSize    Int?
+  mimeType    String?
+  order       Int                 @default(0)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([sessionId])
+  @@index([order])
+}
