@@ -1,0 +1,6 @@
+import Link from "next/link";
+import {ArrowUpLeft,MapPinned,Plus} from "lucide-react";
+export default function AdminVenuesPage(){return <div className="space-y-6">
+ <div className="flex flex-wrap items-end justify-between gap-4"><div><div className="eyebrow">VENUE LIBRARY</div><h1 className="mt-3 text-3xl font-black text-[#193B3C]">قوالب القاعات</h1><p className="mt-2 text-sm text-[#718788]">أنشئ قاعات قابلة لإعادة الاستخدام مع تقسيمات ومقاعد ومخططات مرئية.</p></div><Link href="/admin/venues/new" className="inline-flex items-center gap-2 bg-[#073F40] px-5 py-3 text-xs font-bold text-white"><Plus size={16}/> إنشاء قالب قاعة</Link></div>
+ <div className="ice-card flex min-h-[300px] flex-col items-center justify-center p-10 text-center"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EAF2EF] text-[#08777B]"><MapPinned size={24}/></div><h2 className="mt-5 text-lg font-extrabold text-[#193B3C]">مكتبة القاعات جاهزة للربط</h2><p className="mt-2 max-w-md text-xs leading-7 text-[#829495]">سننقل محرر القاعات المرئي، والمخططات غير المنتظمة، وتقسيم المقاعد من محرك ICPC بعد فصل خدماته عن قاعدة بيانات الطلاب.</p><Link href="/admin/venues/new" className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-[#08777B]">إنشاء قالب جديد <ArrowUpLeft size={15}/></Link></div>
+</div>}
