@@ -35,6 +35,9 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package.json
       - run: npm install
+      - name: Report production dependency advisories
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
       - run: npm run prisma:generate
       - run: npm run build
       - run: npm test -- --runInBand
